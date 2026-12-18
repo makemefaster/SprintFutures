@@ -6,8 +6,6 @@
     <title>Sprint Ladder | SprintFutures</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#002366">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -22,30 +20,28 @@
 <body class="bg-slate-50 min-h-screen flex flex-col">
 
     <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
-        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center space-x-2">
-                <a href="index.html" class="bg-slate-100 hover:bg-slate-200 p-2 rounded-lg transition-colors text-slate-600">🏠</a>
-                <div class="flex flex-col no-select cursor-pointer">
+                <a href="index.html" class="bg-slate-100 hover:bg-slate-200 p-2 rounded-lg text-slate-600">🏠</a>
+                <div class="flex flex-col">
                     <span class="text-lg font-bold text-slate-800 leading-tight">Sprint Ladder</span>
                     <span id="eventTag" class="text-[0.6rem] bg-red-600 text-white px-1.5 rounded w-fit">LOADING...</span>
                 </div>
             </div>
-            <a href="https://www.frequencycycleworks.com/" target="_blank" class="hidden sm:block text-right">
-                <span class="text-[0.6rem] text-slate-400 uppercase font-semibold">Official Partner</span><br>
-                <span class="text-xs font-bold text-slate-700">FREQUENCY <span class="text-sky-500">CYCLEWORKS</span></span>
-            </a>
+            <div class="flex items-center gap-1.5 text-xs font-bold">
+                <a data-nav="admin.html" class="admin-only px-2.5 py-1.5 rounded bg-slate-100 text-slate-700 hover:bg-slate-200">Dashboard</a>
+                <a data-nav="keirin.html" class="px-2.5 py-1.5 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Keirin</a>
+                <a data-nav="live.html" target="_blank" class="px-2.5 py-1.5 rounded bg-slate-800 text-white hover:bg-slate-700">📺 Live</a>
+            </div>
         </div>
     </nav>
 
     <main class="flex-grow max-w-4xl mx-auto w-full p-4 space-y-6">
-        
-        <!-- PHASE 1: QUALIFYING / REGISTRATION -->
         <div id="phase-qualifying" class="bg-white rounded-xl shadow-sm border border-slate-200 hidden overflow-hidden">
             <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
                 <h3 class="font-bold text-slate-700">1. Setup Heats</h3>
-                <button class="admin-only bg-red-100 text-red-600 text-xs px-3 py-1 rounded hover:bg-red-200" onclick="wipeEvent()">🗑 Reset Sprint Data</button>
+                <button class="admin-only bg-red-100 text-red-600 text-xs px-3 py-1 rounded hover:bg-red-200" onclick="ladderActions.wipeEvent()">🗑 Reset Sprint Data</button>
             </div>
-            
             <div class="overflow-x-auto max-h-[500px]">
                 <table class="w-full text-sm text-left">
                     <thead class="text-xs text-slate-500 uppercase bg-slate-50 sticky top-0">
@@ -68,268 +64,45 @@
                         </select>
                     </div>
                 </div>
-                <button class="w-full bg-green-600 text-white font-bold py-3 rounded shadow-sm hover:bg-green-700 transition" onclick="generateHeats()">GENERATE HEATS &rarr;</button>
+                <button class="w-full bg-green-600 text-white font-bold py-3 rounded shadow-sm hover:bg-green-700 transition" onclick="ladderActions.generateHeats()">GENERATE HEATS &rarr;</button>
             </div>
         </div>
 
-        <!-- PHASE 2: RACING -->
         <div id="phase-racing" class="hidden space-y-4">
             <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center sticky top-16 z-40">
                 <h3 class="font-bold text-slate-800">Race Card</h3>
                 <span id="roundBadge" class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold border border-red-200">Round 1</span>
             </div>
             <div class="admin-only">
-                <button onclick="forcePhase('phase-qualifying')" class="w-full bg-slate-100 text-slate-600 text-xs font-bold py-2 rounded border border-slate-300 hover:bg-slate-200">✏️ Restart / Change Category</button>
+                <button onclick="ladderActions.forcePhase('phase-qualifying')" class="w-full bg-slate-100 text-slate-600 text-xs font-bold py-2 rounded border border-slate-300 hover:bg-slate-200">✏️ Restart / Change Category</button>
             </div>
             <div id="heatsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             <div class="admin-only bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
-                <button class="w-full bg-green-600 text-white font-bold py-3 rounded shadow-sm hover:bg-green-700 transition" onclick="finishRound()">CONFIRM RESULT & NEXT ROUND &rarr;</button>
-                <button class="w-full bg-red-100 text-red-700 font-bold py-2 rounded text-xs hover:bg-red-200" onclick="endEventEarly()">⚠ End Event Early</button>
+                <button class="w-full bg-green-600 text-white font-bold py-3 rounded shadow-sm hover:bg-green-700 transition" onclick="ladderActions.finishRound()">CONFIRM RESULT & NEXT ROUND &rarr;</button>
+                <button class="w-full bg-red-100 text-red-700 font-bold py-2 rounded text-xs hover:bg-red-200" onclick="ladderActions.endEventEarly()">⚠ End Event Early</button>
             </div>
         </div>
 
-        <!-- PHASE 3: STANDINGS -->
         <div id="phase-standings" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="p-6 bg-slate-800 text-white text-center">
                 <h3 class="text-2xl font-black">🏁 Final Results</h3>
             </div>
             <table class="w-full text-sm text-left">
                 <thead class="text-xs text-slate-500 uppercase bg-slate-50">
-                    <tr><th class="px-4 py-3">Rank</th><th class="px-4 py-3">Name</th><th class="px-4 py-3">Time</th></tr>
+                    <tr><th class="px-4 py-3">Rank</th><th class="px-4 py-3">Bib</th><th class="px-4 py-3">Name</th><th class="px-4 py-3">Cat</th><th class="px-4 py-3">Time</th></tr>
                 </thead>
                 <tbody id="resultsBody" class="divide-y divide-slate-100"></tbody>
             </table>
-            <div class="p-8 text-center bg-slate-50 border-t border-slate-100">
-                <button class="admin-only bg-slate-200 text-slate-600 px-4 py-2 rounded text-sm hover:bg-slate-300 transition" onclick="wipeEvent()">Start New Event</button>
+            <div class="p-6 text-center bg-slate-50 border-t border-slate-100 flex justify-center gap-3">
+                <button class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-bold hover:bg-blue-700 transition" onclick="ladderActions.exportResultsCsv()">⬇ Download CSV</button>
+                <button class="admin-only bg-slate-200 text-slate-600 px-4 py-2 rounded text-sm hover:bg-slate-300 transition" onclick="ladderActions.wipeEvent()">Start New Event</button>
             </div>
         </div>
     </main>
 
     <script type="module">
-        import { db } from './firebase-config.js';
-        import { ref, onValue, set } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
-
-        // EXPOSE FUNCTIONS
-        window.wipeEvent = () => { if(confirm("RESET SPRINT DATA?")) { heats=[]; history=[]; roundCounter=1; save(false); } };
-        window.generateHeats = generateHeats;
-        window.res = res;
-        window.finishRound = finishRound;
-        window.endEventEarly = () => { if(confirm("End event now?")) save(true, true); };
-        window.forcePhase = forcePhase;
-
-        // STATE
-        let riders=[], heats=[], history=[], roundCounter=1, cats=new Set();
-        let eventID="", isAdmin=false;
-        const TOTAL_ROUNDS=3;
-
-        // INIT
-        const p = new URLSearchParams(window.location.search);
-        eventID = p.get('event');
-        if (p.get('auth') === 'admin') {
-            isAdmin=true; document.body.classList.add('admin-mode');
-        }
-        document.getElementById('eventTag').innerText = eventID ? eventID.toUpperCase() : "DEMO";
-
-        // SYNC
-        if (eventID) {
-            onValue(ref(db, `events/${eventID}/riders`), (snap) => {
-                riders = snap.val() || [];
-                updateCats();
-                if(!window.manualPhase && heats.length === 0 && !history.length) renderTable();
-            });
-
-            onValue(ref(db, `events/${eventID}/sprint`), (snap) => {
-                const data = snap.val();
-                if (data) {
-                    heats = (data.heats||[]).map(h=>({ ...h, riders: h.riders||[], res: h.res||[] }));
-                    history = (data.history||[]).map(r=>({ ...r, heats: (r.heats||[]).map(h=>({ ...h, riders: h.riders||[], res: h.res||[] })) }));
-                    roundCounter = data.roundCounter || 1;
-                    updateCats();
-                    
-                    if(!window.manualPhase) {
-                        if(data.isFinished) { showPhase('phase-standings'); renderResults(data.earlyEnd); }
-                        else if(heats.length > 0) { showPhase('phase-racing'); renderHeats(); }
-                        else { showPhase('phase-qualifying'); renderTable(); }
-                    }
-                } else { renderTable(); showPhase('phase-qualifying'); }
-            });
-        }
-
-        function save(finished=false, early=false) {
-            if(!isAdmin) return;
-            set(ref(db, `events/${eventID}/sprint`), {
-                heats, history, roundCounter, isFinished: finished, earlyEnd: early, lastUpdate: Date.now()
-            });
-        }
-
-        function showPhase(id) {
-            ['phase-qualifying', 'phase-racing', 'phase-standings'].forEach(p=>document.getElementById(p).classList.add('hidden'));
-            document.getElementById(id).classList.remove('hidden');
-        }
-        function forcePhase(p) { window.manualPhase=true; showPhase(p); if(p==='phase-qualifying') renderTable(); }
-
-        function updateCats() {
-            cats.clear(); riders.forEach(r=>{if(r.cat)cats.add(r.cat)});
-            const s = document.getElementById('categoryFilter');
-            if(s.options.length === 0 || s.options.length-1 !== cats.size) {
-                s.innerHTML='<option value="ALL">All Categories</option>';
-                Array.from(cats).sort().forEach(c=>s.innerHTML+=`<option value="${c}">${c}</option>`);
-            }
-        }
-
-        function renderTable() {
-            const tb=document.getElementById('riderTable'); tb.innerHTML='';
-            riders.sort((a,b) => a.time - b.time);
-            riders.forEach((r,i) => {
-                tb.innerHTML += `
-                    <tr class="border-b border-slate-50 last:border-0">
-                        <td class="px-4 py-2 text-slate-500">${i+1}</td>
-                        <td class="px-4 py-2 font-mono text-slate-500">${r.bib||'-'}</td>
-                        <td class="px-4 py-2 font-bold text-slate-800">${r.name}</td>
-                        <td class="px-4 py-2 text-slate-600 text-xs uppercase">${r.cat||'-'}</td>
-                        <td class="px-4 py-2 font-mono text-blue-600">${r.time===999?'-':r.time}</td>
-                    </tr>`;
-            });
-        }
-
-        // --- NEW: CATEGORY-AWARE GENERATION ---
-        function generateHeats() {
-            const selectedCat = document.getElementById('categoryFilter').value;
-            const sizePref = parseInt(document.getElementById('heatSizeSelector').value); 
-            
-            let categoriesToRun = [];
-            if(selectedCat === 'ALL') {
-                categoriesToRun = [...new Set(riders.map(r => r.cat))].sort();
-            } else {
-                categoriesToRun = [selectedCat];
-            }
-
-            heats = [];
-            let heatChar = 65; // 'A'
-
-            categoriesToRun.forEach(cat => {
-                let pool = riders.filter(r => r.cat === cat);
-                if(pool.length < 2) return; 
-                pool.sort((a,b)=>a.time-b.time); 
-
-                while(pool.length > 0) {
-                    let s = sizePref; 
-                    if(sizePref === 3 && pool.length === 4) s = 2; // Avoid 3 vs 1
-                    if(pool.length === 2) s = 2;
-                    if(pool.length === 1) {
-                        if(heats.length > 0) heats[heats.length-1].riders.push(pool.shift());
-                        continue;
-                    }
-
-                    let hr=[]; 
-                    for(let i=0; i<s; i++) if(pool.length) hr.push(pool.shift());
-                    
-                    heats.push({
-                        name: `Heat ${String.fromCharCode(heatChar++)}`,
-                        catName: cat, 
-                        riders: hr, 
-                        res: []
-                    });
-                }
-            });
-            
-            if(heats.length === 0) return alert("Not enough riders to generate heats.");
-
-            roundCounter=1; 
-            history=[]; 
-            window.manualPhase = false;
-            save();
-        }
-
-        function renderHeats() {
-            const c=document.getElementById('heatsContainer'); c.innerHTML='';
-            document.getElementById('roundBadge').innerText = "Round "+roundCounter;
-            
-            heats.forEach((h,i) => {
-                let catLabel = h.catName ? `<span class="bg-black/30 px-2 py-0.5 rounded text-[0.6rem] uppercase tracking-wider ml-2">${h.catName}</span>` : '';
-
-                let html=`<div class="bg-white rounded-lg border border-slate-200 overflow-hidden shadow-sm">
-                        <div class="bg-slate-800 text-white p-3 flex justify-between items-center">
-                            <div class="flex items-center"><span class="font-bold">${h.name}</span> ${catLabel}</div>
-                            <span class="text-xs bg-slate-700 px-2 py-1 rounded">${h.riders.length} Riders</span>
-                        </div>
-                        <div class="divide-y divide-slate-100">`;
-                
-                h.riders.forEach(r => {
-                    let idx = (h.res||[]).indexOf(r.id);
-                    let cls = isAdmin ? 'hover:bg-slate-50 cursor-pointer transition' : '';
-                    let status='';
-                    if(idx !== -1) {
-                        if(roundCounter < TOTAL_ROUNDS) {
-                             if(idx === 0) { cls='pos-top'; status='<span class="text-green-800 font-bold text-xs">⬆️ UP</span>'; }
-                             else if(idx === h.riders.length-1 && idx>0) { cls='pos-bot'; status='<span class="text-red-800 font-bold text-xs">⬇️ DOWN</span>'; }
-                             else { cls='pos-mid'; status='<span class="text-yellow-800 font-bold text-xs">↔️ STAY</span>'; }
-                        } else {
-                            if(idx===0) cls='bg-yellow-100 border-l-4 border-yellow-400'; 
-                        }
-                    }
-                    let bibBadge = r.bib ? `<span class="bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded text-xs font-mono mr-2">#${r.bib}</span>` : '';
-                    html+=`<div class="rider-select p-3 flex justify-between items-center ${cls}" onclick="res(${i},${r.id})">
-                            <div class="flex items-center">${bibBadge} <span class="text-slate-800 font-medium">${r.name}</span></div>
-                            <div class="flex items-center space-x-2">${idx!==-1 ? `<span class="bg-slate-800 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">${idx+1}</span>` : ''} ${status}</div>
-                        </div>`;
-                });
-                c.innerHTML+=html+'</div></div>';
-            });
-        }
-
-        function res(hi,rid) { 
-            if(!isAdmin) return; 
-            let h=heats[hi]; 
-            if(!h.res) h.res=[];
-            h.res.includes(rid)?h.res=h.res.filter(x=>x!=rid):h.res.push(rid); 
-            save(); 
-        }
-
-        function finishRound() {
-            for(let h of heats) if((h.res||[]).length!=h.riders.length) return alert("Please finish all heats first.");
-            
-            // Save history
-            if(!history) history = [];
-            history.push({
-                round: roundCounter,
-                timestamp: Date.now(),
-                heats: JSON.parse(JSON.stringify(heats))
-            });
-
-            if(roundCounter >= TOTAL_ROUNDS) { save(true); return; }
-            
-            let next=heats.map(()=>[]);
-            heats.forEach((h,i)=>{
-                let w=h.res[0]; 
-                let l=h.res[h.res.length-1]; 
-                i===0 ? next[0].push(riders.find(x=>x.id==w)) : next[i-1].push(riders.find(x=>x.id==w));
-                i===heats.length-1 ? next[i].push(riders.find(x=>x.id==l)) : next[i+1].push(riders.find(x=>x.id==l));
-                for(let k=1; k<h.res.length-1; k++) next[i].push(riders.find(x=>x.id==h.res[k]));
-            });
-            
-            heats=next.map((rs,i)=>({name:heats[i].name, catName: heats[i].catName, riders:rs, res:[]}));
-            roundCounter++; save();
-        }
-
-        function renderResults(earlyEnd) {
-            const tb=document.getElementById('resultsBody'); tb.innerHTML='';
-            let allResults = [];
-            heats.forEach((h, heatIdx) => {
-                 (h.res||[]).forEach((rid, placeIdx) => {
-                     let r = riders.find(x=>x.id==rid);
-                     allResults.push({ ...r, heatIdx, placeIdx });
-                 });
-                 h.riders.filter(r => !(h.res||[]).includes(r.id)).forEach(r => allResults.push({ ...r, heatIdx, placeIdx: 99 }));
-            });
-            allResults.sort((a,b) => {
-                if(a.heatIdx !== b.heatIdx) return a.heatIdx - b.heatIdx;
-                return a.placeIdx - b.placeIdx;
-            });
-            allResults.forEach((r,i) => {
-                 tb.innerHTML += `<tr class="border-b border-slate-50"><td class="px-4 py-3 font-bold text-slate-700">${i+1}</td><td class="px-4 py-3 font-mono text-slate-500">${r.bib||'-'}</td><td class="px-4 py-3 font-medium text-slate-800">${r.name}</td><td class="px-4 py-3 text-xs uppercase text-slate-500">${r.cat||'-'}</td><td class="px-4 py-3 font-mono text-blue-600">${r.time}</td></tr>`;
-            });
-        }
+        import { initLadderPage } from './js/ladder-ui.js';
+        initLadderPage({ mode: 'sprint', totalRounds: 3 });
     </script>
 </body>
 </html>
