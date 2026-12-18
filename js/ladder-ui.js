@@ -1,4 +1,4 @@
-import { db } from './firebase-config.js';
+import { db } from '../firebase-config.js';
 import { ref, onValue, set, update } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 import { escapeHtml, downloadCsv, enableWakeLock } from './utils.js';
 import { generateCategoryHeats, advanceRound, computeStandings } from './ladder-engine.js';
